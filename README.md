@@ -66,7 +66,9 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
 
 ## 📜 Data Attribution & Terms of Use
 
-While the code in this repository is licensed under the [MIT License](LICENSE), the underlying data is provided by third-party APIs with their own usage policies:
+It dynamically generates marine waypoints, fetching high-resolution atmospheric
+(ECMWF/AROME/ICON) and oceanographic (Copernicus CMEMS) data based on ETA for
+tactical sailing forecasts optimized for the Mediterranean Sea.
 
 -   **Meteorological & Marine Data:** Provided by [Open-Meteo](https://open-meteo.com/). Free for non-commercial use, requires attribution. Marine data sourced from Copernicus Marine Service.
 -   **Geocoding:** Reverse geocoding powered by [OpenStreetMap Nominatim](https://nominatim.org/release-docs/develop/api/Usage/). Please respect their usage policy (max 1 request per second, requires a valid User-Agent).
