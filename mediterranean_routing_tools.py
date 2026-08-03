@@ -5,11 +5,6 @@ from datetime import datetime, timedelta
 from typing import Dict, List
 
 import requests
-from geopy.distance import geodesic
-from geopy.exc import GeocoderTimedOut
-from geopy.geocoders import Nominatim
-
-geolocator = Nominatim(user_agent="aegean_vector_router_v1")
 
 # Optimization: Cache reverse geocoding results to prevent repeated slow network calls
 # and avoid hitting Nominatim's strict rate limits when querying nearby coordinates.
@@ -17,20 +12,40 @@ geolocator = Nominatim(user_agent="aegean_vector_router_v1")
 def get_location_name(lat: float, lon: float) -> str:
     """Performs reverse geocoding to transform coordinates into the nearest location name."""
     try:
-        location = geolocator.reverse(f"{lat}, {lon}", zoom=10, timeout=3)
-        if location:
-            return location.address.split(',')[0] + ", " + location.address.split(',')[-1].strip()
-        else:
-            return "Open Sea"
+        resp = requests.get(
+            f"https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lon}&format=jsonv2&zoom=10",
+            headers={"User-Agent": "aegean_vector_router_v1"},
+            timeout=3
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            if "error" not in data:
+                display_name = data.get("display_name", "")
+                parts = display_name.split(',')
+                if len(parts) >= 2:
+                    return parts[0].strip() + ", " + parts[-1].strip()
+                elif parts:
+                    return parts[0].strip()
+        return "Open Sea"
     except Exception:
         return "Open Sea"
 
 
+# ponytail: calculating distance using Haversine formula assuming perfect sphere instead of WGS-84 ellipsoid
+def haversine_distance_nm(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    R = 3440.065 # Radius of earth in nautical miles
+    lat1, lon1, lat2, lon2 = map(math.radians, [lat1, lon1, lat2, lon2])
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+    a = math.sin(dlat/2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon/2)**2
+    a = min(1.0, max(0.0, a))
+    c = 2 * math.asin(math.sqrt(a))
+    return R * c
+
+
 def calculate_waypoints(lat1: float, lon1: float, lat2: float, lon2: float, speed_knots: float, departure_time_iso: str) -> List[Dict]:
     """Calculates waypoints along the maritime route based on speed."""
-    start = (lat1, lon1)
-    end = (lat2, lon2)
-    total_distance_nm = geodesic(start, end).nautical
+    total_distance_nm = haversine_distance_nm(lat1, lon1, lat2, lon2)
     total_time_hours = total_distance_nm / speed_knots
 
     departure_time = datetime.fromisoformat(departure_time_iso.replace('Z', '+00:00'))
@@ -61,6 +76,17 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
     Calculates weather and marine conditions along a navigation route.
     Returns meteorological data synchronized with the estimated time of arrival (ETA).
     """
+    if speed_knots <= 0:
+        return json.dumps({"error": "Invalid speed: must be strictly positive."})
+
+    if not (-90 <= start_lat <= 90 and -90 <= end_lat <= 90 and -180 <= start_lon <= 180 and -180 <= end_lon <= 180):
+        return json.dumps({"error": "Invalid coordinates: latitude must be between -90 and 90, longitude between -180 and 180."})
+
+    try:
+        datetime.fromisoformat(departure_time_iso.replace('Z', '+00:00'))
+    except ValueError:
+        return json.dumps({"error": "Invalid departure_time_iso: must be a valid ISO 8601 string."})
+
     try:
         waypoints = calculate_waypoints(start_lat, start_lon, end_lat, end_lon, speed_knots, departure_time_iso)
         route_forecast = []
