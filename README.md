@@ -89,7 +89,7 @@ policies:
   [Open-Meteo](https://open-meteo.com/). Free for non-commercial use, requires
   attribution. Marine data sourced from Copernicus Marine Service.
 - **Geocoding:** Reverse geocoding powered by
-  [OpenStreetMap Nominatim]([https://nominatim.org/release-docs/develop/api/Usage/](https://nominatim.org/release-docs/develop/api/Overview/)).
+  [OpenStreetMap Nominatim](https://nominatim.org/release-docs/develop/api/Usage/](https://nominatim.org/release-docs/develop/api/Overview/)).
   Please respect their usage policy (max 1 request per second, requires a valid
   User-Agent).
 
