@@ -1,39 +1,27 @@
 # ⛵ Aegean Vector (Weather Router for LLMs)
 
-**Aegean Vector** is an advanced, spatial-temporal marine weather routing tool
-suite designed specifically for LLM agents (like Hermes or OpenClaw).
+**Aegean Vector** is an advanced, spatial-temporal marine weather routing tool suite designed specifically for LLM agents (like Hermes or OpenClaw).
 
-It dynamically generates marine waypoints, fetching high-resolution atmospheric
-(ECMWF/AROME/ICON) and oceanographic (Copernicus CMEMS) data based on ETA for
-tactical sailing forecasts optimized for the Mediterranean Sea.
+It dynamically generates marine waypoints, fetching high-resolution atmospheric (ECMWF/AROME/ICON) and oceanographic (Copernicus CMEMS) data based on ETA for tactical sailing forecasts optimized for the Mediterranean Sea.
 
 ## 🚀 Features
-
-- **Dynamic Routing:** Calculates waypoints based on departure time and vessel
-  speed.
-- **Time-Synchronized Forecasts:** Queries weather and sea states for the
-  precise moment the vessel reaches a specific coordinate.
-- **Reverse Geocoding:** Translates raw sea coordinates into human-readable
-  names (islands, bays, straits) via OpenStreetMap Nominatim.
-- **Agent-Ready:** Returns clean JSON payloads optimized for LLM context
-  windows, accompanied by a specialized System Prompt.
+- **Dynamic Routing:** Calculates waypoints based on departure time and vessel speed.
+- **Time-Synchronized Forecasts:** Queries weather and sea states for the precise moment the vessel reaches a specific coordinate.
+- **Reverse Geocoding:** Translates raw sea coordinates into human-readable names (islands, bays, straits) via OpenStreetMap Nominatim.
+- **Agent-Ready:** Returns clean JSON payloads optimized for LLM context windows, accompanied by a specialized System Prompt.
 
 ## ⚙️ Installation
-
 ```bash
 pip install -r requirements.txt
 ```
 
 ## 🤖 Agent implementation
 
-To implement this skill in your LLM agent, you need to provide it with the
-System Prompt and the Tool Code.
+To implement this skill in your LLM agent, you need to provide it with the System Prompt and the Tool Code.
 
 **1. System Prompt**
 
-Give your agent the following system prompt to define its role and instructions
-(see `LLM_SYSTEM_PROMPT.txt`):
-
+Give your agent the following system prompt to define its role and instructions (see `LLM_SYSTEM_PROMPT.txt`):
 ```text
 You are an expert marine meteorologist and tactical router for sailing in the Mediterranean Sea.
 You have access to the `get_route_weather` tool, which generates dynamic waypoints and reverse-geocodes coordinates into actual locations (e.g., islands, bays, open sea).
@@ -50,9 +38,7 @@ When asked for a routing forecast:
 
 **2. Tool Implementation Code**
 
-Provide your agent with the following Python tool to execute the logic (see
-`mediterranean_routing_tools.py`):
-
+Provide your agent with the following Python tool to execute the logic (see `mediterranean_routing_tools.py`):
 ```python
 import json
 import math
@@ -75,15 +61,14 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
     # ... implementation ...
     pass
 ```
+*Note: Refer to `mediterranean_routing_tools.py` for the complete implementation code.*
 
-_Note: Refer to `mediterranean_routing_tools.py` for the complete implementation
-code._
 
 ## 📜 Data Attribution & Terms of Use
 
-While the code in this repository is licensed under the [MIT License](LICENSE),
-the underlying data is provided by third-party APIs with their own usage
-policies:
+It dynamically generates marine waypoints, fetching high-resolution atmospheric
+(ECMWF/AROME/ICON) and oceanographic (Copernicus CMEMS) data based on ETA for
+tactical sailing forecasts optimized for the Mediterranean Sea.
 
 - **Meteorological & Marine Data:** Provided by
   [Open-Meteo](https://open-meteo.com/). Free for non-commercial use, requires
@@ -95,5 +80,4 @@ policies:
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
-for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

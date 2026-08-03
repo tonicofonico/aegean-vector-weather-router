@@ -78,7 +78,7 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
             "wind_speed_unit": "kn",
             "timezone": "UTC"
         }
-        atm_resp = requests.get(atm_url, params=atm_params)
+        atm_resp = requests.get(atm_url, params=atm_params, timeout=10)
         atm_resp.raise_for_status()
         atm_data = atm_resp.json()
 
@@ -90,7 +90,7 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
             "hourly": "wave_height,wave_direction,wave_period,ocean_current_velocity,ocean_current_direction",
             "timezone": "UTC"
         }
-        mar_resp = requests.get(mar_url, params=mar_params)
+        mar_resp = requests.get(mar_url, params=mar_params, timeout=10)
         mar_resp.raise_for_status()
         mar_data = mar_resp.json()
 
@@ -137,5 +137,5 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
         }
         return json.dumps(result, indent=2)
 
-    except Exception as e:
-         return json.dumps({"error": f"Error calculating weather route: {str(e)}"})
+    except Exception:
+         return json.dumps({"error": "Error calculating weather route:"})
