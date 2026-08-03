@@ -15,19 +15,19 @@ geolocator = Nominatim(user_agent="aegean_vector_router_v1")
 # and avoid hitting Nominatim's strict rate limits when querying nearby coordinates.
 @functools.lru_cache(maxsize=512)
 def get_location_name(lat: float, lon: float) -> str:
-    """Esegue il reverse geocoding per trasformare le coordinate nel nome del luogo più vicino."""
+    """Performs reverse geocoding to transform coordinates into the nearest location name."""
     try:
         location = geolocator.reverse(f"{lat}, {lon}", zoom=10, timeout=3)
         if location:
             return location.address.split(',')[0] + ", " + location.address.split(',')[-1].strip()
         else:
-            return "Mare Aperto"
+            return "Open Sea"
     except Exception:
-        return "Mare Aperto"
+        return "Open Sea"
 
 
 def calculate_waypoints(lat1: float, lon1: float, lat2: float, lon2: float, speed_knots: float, departure_time_iso: str) -> List[Dict]:
-    """Calcola i waypoint lungo la rotta marittima in base alla velocità."""
+    """Calculates waypoints along the maritime route based on speed."""
     start = (lat1, lon1)
     end = (lat2, lon2)
     total_distance_nm = geodesic(start, end).nautical
@@ -58,8 +58,8 @@ def calculate_waypoints(lat1: float, lon1: float, lat2: float, lon2: float, spee
 
 def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lon: float, speed_knots: float, departure_time_iso: str) -> str:
     """
-    Calcola le condizioni meteomarine lungo una rotta di navigazione.
-    Ritorna dati meteorologici sincronizzati col tempo di arrivo previsto (ETA).
+    Calculates weather and marine conditions along a navigation route.
+    Returns meteorological data synchronized with the estimated time of arrival (ETA).
     """
     try:
         waypoints = calculate_waypoints(start_lat, start_lon, end_lat, end_lon, speed_knots, departure_time_iso)
@@ -68,7 +68,7 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
         lats = [wp["lat"] for wp in waypoints]
         lons = [wp["lon"] for wp in waypoints]
 
-        # API Atmosferica (Best Match per il Mediterraneo)
+        # Atmospheric API (Best Match for the Mediterranean)
         atm_url = "https://api.open-meteo.com/v1/forecast"
         atm_params = {
             "latitude": lats,
@@ -82,7 +82,7 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
         atm_resp.raise_for_status()
         atm_data = atm_resp.json()
 
-        # API Marina (Copernicus)
+        # Marine API (Copernicus)
         mar_url = "https://marine-api.open-meteo.com/v1/marine"
         mar_params = {
             "latitude": lats,
@@ -138,4 +138,4 @@ def get_route_weather(start_lat: float, start_lon: float, end_lat: float, end_lo
         return json.dumps(result, indent=2)
 
     except Exception:
-         return json.dumps({"error": "Errore nel calcolo della rotta meteo."})
+         return json.dumps({"error": "Error calculating weather route:"})
